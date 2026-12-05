@@ -48,7 +48,7 @@ package HAC_Sys.Defs is
   --  Global constants  --
   ------------------------
 
-  StMax   : constant := 5_000_000;    --  Maximum Stack Size
+  StMax   : constant :=   100_000;    --  Maximum Stack Size (fixed for Rose)
   STKINCR : constant :=     2_000;    --  Stack Increment allocated per Task
 
   Header : constant String := "HAC - HAC Ada Compiler";
