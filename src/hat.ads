@@ -46,7 +46,6 @@ with Ada.Calendar,
      Ada.Characters.Handling,
      Ada.Command_Line,
      Ada.Directories,
-     Ada.Environment_Variables,
      Ada.Numerics,
      Ada.Strings.Unbounded,
      Ada.Text_IO;
@@ -432,7 +431,7 @@ package HAT is
   function Get_Env (Name : VString) return VString;
 
   --  Set_Env: sets the value of environment variable Name.
-  procedure Set_Env (Name : String;  Value : String) renames Ada.Environment_Variables.Set;
+  procedure Set_Env (Name : String;  Value : String);
   procedure Set_Env (Name : VString; Value : String);
   procedure Set_Env (Name : String;  Value : VString);
   procedure Set_Env (Name : VString; Value : VString);

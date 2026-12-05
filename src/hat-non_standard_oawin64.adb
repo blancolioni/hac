@@ -3,7 +3,8 @@
 --  with Ada.Unchecked_Conversion;
 --  with Win32.Crt.Process;
 
-with Interfaces.C;
+with Ada.Environment_Variables,
+     Interfaces.C;
 
 separate (HAT) package body Non_Standard is
 
@@ -34,5 +35,19 @@ separate (HAT) package body Non_Standard is
   begin
     return '\';
   end Directory_Separator;
+
+  function Get_Env (Name : String) return String is
+  begin
+    if Ada.Environment_Variables.Exists (Name) then
+      return Ada.Environment_Variables.Value (Name);
+    else
+      return "";
+    end if;
+  end Get_Env;
+
+  procedure Set_Env (Name : String; Value : String) is
+  begin
+    Ada.Environment_Variables.Set (Name, Value);
+  end Set_Env;
 
 end Non_Standard;

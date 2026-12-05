@@ -698,14 +698,6 @@ package body HAT is
     Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Exit_Status (Code));
   end Set_Exit_Status;
 
-  function Get_Env (Name : String) return VString is
-    use Ada.Environment_Variables;
-  begin
-    return
-      (if Ada.Environment_Variables.Exists (Name) then +Value (Name)
-       else Null_VString);
-  end Get_Env;
-
   function Get_Env (Name : VString) return VString is
   begin
     return Get_Env (VStr_Pkg.To_String (Name));
@@ -1021,9 +1013,23 @@ package body HAT is
 
     function Directory_Separator return Character;
 
+    --  The environment, where the system has one (Rose has none).
+    function Get_Env (Name : String) return String;  --  "" if not set.
+    procedure Set_Env (Name : String; Value : String);
+
   end Non_Standard;
 
   package body Non_Standard is separate;
+
+  function Get_Env (Name : String) return VString is
+  begin
+    return +Non_Standard.Get_Env (Name);
+  end Get_Env;
+
+  procedure Set_Env (Name : String; Value : String) is
+  begin
+    Non_Standard.Set_Env (Name, Value);
+  end Set_Env;
 
   procedure Shell_Execute (Command : String; Result : out Integer) is
     --  https://rosettacode.org/wiki/Execute_a_system_command#Ada
