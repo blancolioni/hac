@@ -26,6 +26,7 @@ package body HAC_Sys.PCode.Interpreter.Calls is
       if Curr_TCB.T + VSize > Curr_TCB.STACKSIZE then
         raise Exceptions.VM_Stack_Overflow;
       end if;
+      In_Defs.Make_Room (ND, Curr_TCB.T + VSize);  --  (Rose) The frame, which Do_Call fills
       Curr_TCB.T := Curr_TCB.T + Co_Defs.fixed_area_size;  --  Make room for fixed area
       ND.S (Curr_TCB.T - 1).I := HAC_Integer (VSize - 1);
       ND.S (Curr_TCB.T).I     := IR.Y;                     --  CD.IdTab index of called procedure/entry

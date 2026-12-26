@@ -91,7 +91,15 @@ package HAC_Sys.PCode.Interpreter.In_Defs is
 
   subtype Data_Type is General_Register;
 
-  type Stack_Type is array (1 .. Defs.StMax) of Data_Type;
+  type Stack_Type is array (Integer range <>) of Data_Type;
+  --  (Rose) The stack starts small and grows, up to its limit (see
+  --  Defs.Stack_Limit), by Make_Room.
+
+  Stack_Headroom : constant := 256;
+  --  Make_Room keeps this many cells above the top of the stack, more
+  --  than any one instruction pushes.
+
+  Initial_Stack_Size : constant := 4_096;
 
   type Stack_Type_Access is access Stack_Type;
 
@@ -150,6 +158,7 @@ package HAC_Sys.PCode.Interpreter.In_Defs is
 
   type Interpreter_Data is record
     S                         : Stack_Type_Access;
+    Stack_Limit               : Positive := Defs.StMax;     --  S never grows past this.
     PS                        : Processor_State;             --  Processor status register
     IR                        : Order;                       --  Instruction register
     CurTask                   : Integer;                     --  Index of currently executing task
@@ -195,6 +204,15 @@ package HAC_Sys.PCode.Interpreter.In_Defs is
   pragma Inline (Pop);
   procedure Push (ND : in out Interpreter_Data; Amount : Positive := 1);
   pragma Inline (Push);
+
+  procedure Make_Room (ND : in out Interpreter_Data; Top : Integer);
+  --  (Rose) Grow the stack, by doubling it, until it holds the cells up
+  --  to Top plus Stack_Headroom, or up to ND.Stack_Limit, whichever comes
+  --  first. Growing moves the stack, so this is called only where
+  --  nothing renames a cell of it: before each instruction, and where a
+  --  call's frame or a block is pushed. Push itself doesn't grow the
+  --  stack, because some instructions push while they rename the cells
+  --  at the top.
 
   --  Post Mortem Dump of the task stack causing the exception
   --
