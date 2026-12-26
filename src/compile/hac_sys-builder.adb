@@ -355,6 +355,9 @@ package body HAC_Sys.Builder is
 
   begin
     Build_Main_Inner;
+    if BD.CD.error_count = 0 then
+      Co_Defs.Trim_Tables (BD.CD.all);  --  (Rose) Keep only what the build used.
+    end if;
   exception
     when Errors.Compilation_abandoned =>
       --  Hit a severe error...

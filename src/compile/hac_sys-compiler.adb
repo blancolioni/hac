@@ -42,6 +42,7 @@ package body HAC_Sys.Compiler is
   --  Initialize the compiler for an entire build.
   procedure Init_for_new_Build (CD : out Compiler_Data) is
   begin
+    Allocate_Tables (CD);  --  (Rose) A previous build may have trimmed them.
     CD.Arrays_Count          := 0;
     CD.Blocks_Count          := 0;
     CD.Float_Constants_Count := 0;
@@ -303,7 +304,7 @@ package body HAC_Sys.Compiler is
       Create (asm_dump, Out_File, file_name);
       PCode.Dump
         (CD.ObjCode (CD.ObjCode'First .. CD.LC - 1),  --  Dump only compiled part.
-         CD.Strings_Constants_Table,
+         CD.Strings_Constants_Table.all,
          CD.Float_Constants_Table,
          asm_dump);
       Close (asm_dump);

@@ -4,6 +4,9 @@ with Ada.Unchecked_Deallocation;
 
 package body HAC_Sys.Co_Defs is
 
+  procedure Free_Tables (CD : in out Compiler_Data);
+  --  (Rose) Free CD's allocated tables.
+
   procedure Construct_Root (Root : out Exact_Typ; Typ : Typen) is
   begin
     Root.TYP                := Typ;
@@ -117,6 +120,7 @@ package body HAC_Sys.Co_Defs is
     CD.CUD.scan.real_number    := 0.0;
     CD.CUD.scan.string_length  := 0;
     CD.Id_location := 0;
+    Allocate_Tables (CD);
   end Initialize;
 
   overriding procedure Finalize (CD : in out Compiler_Data) is
@@ -127,7 +131,56 @@ package body HAC_Sys.Co_Defs is
       Unchecked_Free (d);
     end loop;
     Unchecked_Free (CD.target);
+    Free_Tables (CD);
   end Finalize;
+
+  procedure Free is new Ada.Unchecked_Deallocation (Blocks_Table_Type, Blocks_Table_Access);
+  procedure Free is new Ada.Unchecked_Deallocation (Identifier_Table_Type, Identifier_Table_Access);
+  procedure Free is new Ada.Unchecked_Deallocation (Packages_Table_Type, Packages_Table_Access);
+  procedure Free is new Ada.Unchecked_Deallocation (String, Strings_Constants_Table_Access);
+  procedure Free is new Ada.Unchecked_Deallocation (PCode.Object_Code_Table, Object_Code_Table_Access);
+
+  procedure Free_Tables (CD : in out Compiler_Data) is
+  begin
+    Free (CD.Blocks_Table);
+    Free (CD.id_table);
+    Free (CD.Packages_Table);
+    Free (CD.Strings_Constants_Table);
+    Free (CD.ObjCode);
+  end Free_Tables;
+
+  procedure Allocate_Tables (CD : in out Compiler_Data) is
+  begin
+    if CD.id_table = null or else CD.id_table'Last /= Id_Table_Max then
+      Free_Tables (CD);
+      CD.Blocks_Table            := new Full_Blocks_Table;
+      CD.id_table                := new Full_Identifier_Table;
+      CD.Packages_Table          := new Full_Packages_Table;
+      CD.Strings_Constants_Table := new Strings_Constants_Table_Type;
+      CD.ObjCode                 := new PCode.Object_Code_Table (0 .. CDMax);
+    end if;
+  end Allocate_Tables;
+
+  procedure Trim_Tables (CD : in out Compiler_Data) is
+    Blocks   : constant Blocks_Table_Access :=
+      new Blocks_Table_Type'(CD.Blocks_Table (0 .. CD.Blocks_Count));
+    Ids      : constant Identifier_Table_Access :=
+      new Identifier_Table_Type'(CD.id_table (0 .. CD.Id_Count));
+    Packages : constant Packages_Table_Access :=
+      new Packages_Table_Type'(CD.Packages_Table (0 .. CD.Packages_Count));
+    Strings  : constant Strings_Constants_Table_Access :=
+      new String'(CD.Strings_Constants_Table
+                    (Strings_Constants_Table_Type'First .. CD.Strings_Table_Top));
+    Code     : constant Object_Code_Table_Access :=
+      new PCode.Object_Code_Table'(CD.ObjCode (0 .. Integer'Min (CD.LC, CD.ObjCode'Last)));
+  begin
+    Free_Tables (CD);
+    CD.Blocks_Table            := Blocks;
+    CD.id_table                := Ids;
+    CD.Packages_Table          := Packages;
+    CD.Strings_Constants_Table := Strings;
+    CD.ObjCode                 := Code;
+  end Trim_Tables;
 
   function Discrete_Image
     (CD : Compiler_Data; value : HAC_Integer; Typ : Typen; Ref : Index) return String is
