@@ -32,7 +32,12 @@ package body HAC_Sys.PCode.Interpreter is
 
     procedure Start_Interpreter is
     begin
-      ND.S             := new Stack_Type;
+      ND.Stack_Limit   := Defs.Stack_Limit (CD.Tasks_Definitions_Count);
+      ND.S             :=
+        new Stack_Type
+          (1 .. (if CD.Tasks_Definitions_Count = 0
+                 then Integer'Min (Initial_Stack_Size, ND.Stack_Limit)
+                 else ND.Stack_Limit));
       ND.PS            := Running;
       ND.Start_Time    := Ada.Calendar.Clock;
       ND.Snap          := False;
@@ -41,6 +46,7 @@ package body HAC_Sys.PCode.Interpreter is
       ND.TIMER         := ND.SYSCLOCK;     --  set to end of current task's time slice
       ND.feedback_tick := 1;
       Tasking.Init_main_task (BD.CD.all, ND);
+      Make_Room (ND, ND.TCB (0).T);  --  The main program's frame
       Tasking.Init_other_tasks (BD.CD.all, ND);
       Post_Mortem.Max_Stack_Usage := 0;
     end Start_Interpreter;
@@ -805,7 +811,7 @@ package body HAC_Sys.PCode.Interpreter is
         while wake - ND.SYSCLOCK > TSlice loop
           Feedback
             (Stack_Current => ND.TCB (ND.CurTask).T,
-             Stack_Total   => ND.S'Last,
+             Stack_Total   => ND.Stack_Limit,
              Wall_Clock    => ND.SYSCLOCK,
              User_Abort    => User_Aborted);
           --
@@ -839,7 +845,7 @@ package body HAC_Sys.PCode.Interpreter is
         ND.SYSCLOCK := Ada.Calendar.Clock;
         Feedback
           (Stack_Current => ND.TCB (ND.CurTask).T,
-           Stack_Total   => ND.S'Last,
+           Stack_Total   => ND.Stack_Limit,
            Wall_Clock    => ND.SYSCLOCK,
            User_Abort    => User_Aborted);
         --
@@ -851,6 +857,10 @@ package body HAC_Sys.PCode.Interpreter is
       exit Running_State when ND.PS = DEADLOCK or ND.PS = FIN;  --  SmallAda inter.pas line 490
       --
       Fetch_Instruction;
+      --  (Rose) Nothing renames a cell of the stack here, so it can grow.
+      if ND.TCB (ND.CurTask).T > ND.S'Last - Stack_Headroom then
+        Make_Room (ND, ND.TCB (ND.CurTask).T);
+      end if;
       --  HERE IS THE POINT WHERE THE TASK MONITORING IS CALLED (removed)
       Execute_Current_Instruction_with_Exception;
       Post_Mortem.Max_Stack_Usage := Integer'Max (Post_Mortem.Max_Stack_Usage, ND.TCB (ND.CurTask).T);
@@ -865,7 +875,7 @@ package body HAC_Sys.PCode.Interpreter is
     Free_Allocated_Contents (ND, Post_Mortem.Open_Files);
     --
     Post_Mortem.Unhandled  := ND.TCB (ND.CurTask).Exception_Info;
-    Post_Mortem.Stack_Size := In_Defs.Stack_Type'Last;
+    Post_Mortem.Stack_Size := ND.Stack_Limit;
     --  Use Is_Exception_Raised to check whether an exception was
     --  unhandled when leaving the interpreter.
     case ND.PS is

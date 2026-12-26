@@ -60,6 +60,7 @@ package body HAC_Sys.PCode.Interpreter.Composite_Data is
       if new_top > Curr_TCB.STACKSIZE then
         raise Exceptions.VM_Stack_Overflow;
       end if;
+      In_Defs.Make_Room (ND, new_top);  --  (Rose)
       while Curr_TCB.T < new_top loop
         Curr_TCB.T := Curr_TCB.T + 1;
         ND.S (Curr_TCB.T) := ND.S (idx);
@@ -77,6 +78,7 @@ package body HAC_Sys.PCode.Interpreter.Composite_Data is
       if new_top > Curr_TCB.STACKSIZE then
         raise Exceptions.VM_Stack_Overflow;
       end if;
+      In_Defs.Make_Room (ND, new_top);  --  (Rose)
       while Curr_TCB.T < new_top loop
         Curr_TCB.T := Curr_TCB.T + 1;
         ND.S (Curr_TCB.T).I := Character'Pos (CD.Strings_Constants_Table (idx));

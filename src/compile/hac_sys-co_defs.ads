@@ -272,14 +272,29 @@ package HAC_Sys.Co_Defs is
   -----------------------
 
   type    Arrays_Table_Type            is array (1 .. AMax)             of Array_Table_Entry;
-  type    Blocks_Table_Type            is array (0 .. BMax)             of Block_Table_Entry;
+  type    Blocks_Table_Type            is array (Natural range <>)      of Block_Table_Entry;
   type    Display_Type                 is array (Nesting_Level)         of Integer;
   type    Entries_Table_Type           is array (0 .. entry_table_max)  of Index;
-  type    Identifier_Table_Type        is array (0 .. Id_Table_Max)     of Identifier_Table_Entry;
+  type    Identifier_Table_Type        is array (Natural range <>)      of Identifier_Table_Entry;
   type    Nested_Loop_Table_Type       is array (1 .. loop_nesting_max) of Loop_Info;
-  type    Packages_Table_Type          is array (0 .. package_table_max)             of Package_Table_Entry;
+  type    Packages_Table_Type          is array (Natural range <>)      of Package_Table_Entry;
   type    Tasks_Definitions_Table_Type is array (0 .. TaskMax)          of Index;
   --      ^ Task #0 is main task.
+
+  --  (Rose) The largest tables are allocated: in full, with the bounds
+  --  below, for a build, and trimmed to what the build used once it has
+  --  succeeded (Trim_Tables), so that a compiled program that a host keeps
+  --  costs what it uses rather than about 5 MB.
+
+  subtype Full_Blocks_Table     is Blocks_Table_Type     (0 .. BMax);
+  subtype Full_Identifier_Table is Identifier_Table_Type (0 .. Id_Table_Max);
+  subtype Full_Packages_Table   is Packages_Table_Type   (0 .. package_table_max);
+
+  type Blocks_Table_Access            is access Blocks_Table_Type;
+  type Identifier_Table_Access        is access Identifier_Table_Type;
+  type Packages_Table_Access          is access Packages_Table_Type;
+  type Strings_Constants_Table_Access is access String;
+  type Object_Code_Table_Access       is access PCode.Object_Code_Table;
 
   type    Use_HAT_Stack_Type           is array (0 .. nesting_and_descending_max) of Boolean;
 
@@ -414,14 +429,14 @@ package HAC_Sys.Co_Defs is
     pkg_prefix       : HAT.VString;        --  Prefix of package being currently parsed.
     --  Compiler tables. Floats and Strings are used by interpreter at run-time.
     Arrays_Table            : Arrays_Table_Type;  --  NB: only static-sized arrays so far.
-    Blocks_Table            : Blocks_Table_Type;
+    Blocks_Table            : Blocks_Table_Access;
     Display                 : Display_Type;
     Entries_Table           : Entries_Table_Type;
     Float_Constants_Table   : Float_Constants_Table_Type;
-    id_table                : Identifier_Table_Type;
+    id_table                : Identifier_Table_Access;
     Nested_Loop_Table       : Nested_Loop_Table_Type;
-    Packages_Table          : Packages_Table_Type;
-    Strings_Constants_Table : Strings_Constants_Table_Type;
+    Packages_Table          : Packages_Table_Access;
+    Strings_Constants_Table : Strings_Constants_Table_Access;
     Tasks_Definitions_Table : Tasks_Definitions_Table_Type;
     Default_Value_Allocated : Default_Value_Vectors.Vector;
     built_in                : Built_In_Items;
@@ -440,7 +455,7 @@ package HAC_Sys.Co_Defs is
     --  Object code
     --  Mostly for HAC VM / p-code -> will be moved to HAC_Sys.Targets.HAC_Virtual_Machine)
     target                  : Targets.Abstract_Machine_Reference := null;
-    ObjCode                 : PCode.Object_Code_Table (0 .. CDMax);
+    ObjCode                 : Object_Code_Table_Access;
     LC                      : Integer;  --  Location counter in the Object_Code_Table
     CMax                    : Integer;  --  Top of available ObjCode table;
                                         --  CMax + 1 .. CDMax: variable initialization code
@@ -472,6 +487,17 @@ package HAC_Sys.Co_Defs is
 
   overriding procedure Initialize (CD : in out Compiler_Data);
   overriding procedure Finalize (CD : in out Compiler_Data);
+
+  procedure Allocate_Tables (CD : in out Compiler_Data);
+  --  (Rose) Give CD's allocated tables their full size, for a build,
+  --  unless they have it. Initialize and Compiler.Init_for_new_Build do
+  --  this.
+
+  procedure Trim_Tables (CD : in out Compiler_Data);
+  --  (Rose) Cut CD's allocated tables to what the build used: the code to
+  --  LC, and each table to its count. Builder.Build_Main does this when a
+  --  build succeeds. The tables are copied, so nothing may rename an
+  --  element of one across this call.
 
   function Is_Executable (CD : Compiler_Data) return Boolean;
   function Is_HAC_VM (CD : Compiler_Data) return Boolean;

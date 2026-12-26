@@ -1065,7 +1065,7 @@ package body HAC_Sys.Parser.Helpers is
     --  spell it "Id_Table" (GNAT's identifier-reference style check
     --  requires every reference to match its own declaration's casing --
     --  this is a fresh, locally declared name, free to have its own).
-    Id_Table : Identifier_Table_Type renames CD.id_table;
+    Id_Table : Identifier_Table_Type renames CD.id_table.all;
     Field_Id : Integer := CD.Blocks_Table (Record_Ref).Last_Id_Idx;
     use type Alfa;
   begin

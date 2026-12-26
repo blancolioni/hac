@@ -65,7 +65,7 @@ package HAC_Sys.Targets.Semantics is
   --  index in Id Table    file_name, i, j of declaration
 
   type Declaration_Point_Array is
-    array (Co_Defs.Identifier_Table_Type'Range) of Declaration_Point;
+    array (0 .. Defs.Id_Table_Max) of Declaration_Point;
 
   --  Possible sanity checks for an usage within an editor:
   --    - compare identifiers between the one at [file_name i j] and

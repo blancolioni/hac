@@ -48,8 +48,20 @@ package HAC_Sys.Defs is
   --  Global constants  --
   ------------------------
 
-  StMax   : constant :=   100_000;    --  Maximum Stack Size (fixed for Rose)
+  StMax   : constant := 5_000_000;    --  Maximum Stack Size
   STKINCR : constant :=     2_000;    --  Stack Increment allocated per Task
+
+  --  (Rose) The stack of a program without tasks starts small and grows
+  --  as the program needs it, up to StMax, so a program pays only for the
+  --  stack it uses. Each task's region follows the main program's, so a
+  --  program with tasks has a stack of fixed size, Tasking_StMax, as the
+  --  fork had for every program before the stack could grow.
+
+  Tasking_StMax : constant := 100_000;
+
+  function Stack_Limit (Tasks : Natural) return Positive is
+    (if Tasks = 0 then StMax else Tasking_StMax);
+  --  The most stack that a program with Tasks tasks can use.
 
   Header : constant String := "HAC - HAC Ada Compiler";
   --  Alternative name: Hackers' Ada Compiler

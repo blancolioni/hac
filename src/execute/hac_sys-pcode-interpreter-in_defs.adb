@@ -143,6 +143,24 @@ package body HAC_Sys.PCode.Interpreter.In_Defs is
     end if;
   end Pop;
 
+  procedure Make_Room (ND : in out Interpreter_Data; Top : Integer) is
+    procedure Free is new Ada.Unchecked_Deallocation (Stack_Type, Stack_Type_Access);
+    Wanted   : constant Integer := Integer'Min (Top + Stack_Headroom, ND.Stack_Limit);
+    New_Last : Integer := ND.S'Last;
+    Bigger   : Stack_Type_Access;
+  begin
+    if Wanted <= ND.S'Last then
+      return;
+    end if;
+    while New_Last < Wanted loop
+      New_Last := Integer'Min (2 * New_Last, ND.Stack_Limit);
+    end loop;
+    Bigger := new Stack_Type (ND.S'First .. New_Last);
+    Bigger (ND.S'Range) := ND.S.all;
+    Free (ND.S);
+    ND.S := Bigger;
+  end Make_Room;
+
   procedure Push (ND : in out Interpreter_Data; Amount : Positive := 1) is
     Curr_TCB : Task_Control_Block renames ND.TCB (ND.CurTask);
   begin

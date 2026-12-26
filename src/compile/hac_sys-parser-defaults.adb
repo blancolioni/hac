@@ -40,7 +40,7 @@ package body HAC_Sys.Parser.Defaults is
   is
     procedure In_Symbol is begin Scanner.In_Symbol (CD); end In_Symbol;
 
-    Id_Table : Identifier_Table_Type renames CD.id_table;
+    Id_Table : Identifier_Table_Type renames CD.id_table.all;
 
     Component_Follow : constant Symset := FSys + Comma_RParent;
 

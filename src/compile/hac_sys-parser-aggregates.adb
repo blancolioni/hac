@@ -87,7 +87,7 @@ package body HAC_Sys.Parser.Aggregates is
     --  identifier-reference style check requires every reference to match
     --  the casing of its own declaration -- this is a fresh, locally
     --  declared name, so it is free to have its own casing).
-    Id_Table : Identifier_Table_Type renames CD.id_table;
+    Id_Table : Identifier_Table_Type renames CD.id_table.all;
 
     --  Terminator set used while parsing one component's value expression.
     Component_Follow_Symbols : constant Symset := Follow_Symbols + Comma_RParent;

@@ -11,7 +11,9 @@ package body HAC_Sys.Targets.HAC_Virtual_Machine is
   is
     use Defs;
   begin
-    if m.CD.Blocks_Table (1).VSize > StMax - (STKINCR * m.CD.Tasks_Definitions_Count) then
+    if m.CD.Blocks_Table (1).VSize >
+       Stack_Limit (m.CD.Tasks_Definitions_Count) - (STKINCR * m.CD.Tasks_Definitions_Count)
+    then
       Errors.Error (m.CD.all, err_stack_size);
     end if;
   end Finalize_Code_Emission;

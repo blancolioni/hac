@@ -565,7 +565,7 @@ package body HAC_Sys.Scanner is
     end Scan_Apostrophe_or_Character;
 
     procedure Scan_String_Literal is
-      ST : String renames CD.Strings_Constants_Table;
+      ST : String renames CD.Strings_Constants_Table.all;
       lit_len : Integer;
 
       procedure Try_String_Folding is
